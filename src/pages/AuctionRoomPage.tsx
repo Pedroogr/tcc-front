@@ -153,7 +153,13 @@ export function AuctionRoomPage({
             <>
               {auction && (
                 <Button asChild size="sm" variant="outline">
-                  <a href={`/gesture-station/${encodeURIComponent(auction.id)}`}>
+                  {/* Nova aba para não desmontar a transmissão; rel="opener" faz o
+                      navegador copiar o sessionStorage com o login do escritório. */}
+                  <a
+                    href={`/gesture-station/${encodeURIComponent(auction.id)}`}
+                    target="_blank"
+                    rel="opener"
+                  >
                     <Hand />
                     Abrir estação de gestos
                   </a>

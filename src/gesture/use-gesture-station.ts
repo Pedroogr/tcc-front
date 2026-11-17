@@ -15,6 +15,7 @@ import {
 } from '@/api/gestureApi';
 import type { Auction } from '@/types/auction';
 import { GestureRoundTracker, type RoundSelection } from './gesture-round-tracker';
+import { getSharedFrameScheduler } from './frame-scheduler';
 import { createGestureSnapshot } from './gesture-snapshot';
 import {
   type PoseBackend,
@@ -109,6 +110,7 @@ export type GestureStationDependencies = {
 };
 
 function browserDependencies(): GestureStationDependencies {
+  const frameScheduler = getSharedFrameScheduler();
   return {
     getUserMedia: (constraints) => {
       if (!navigator.mediaDevices?.getUserMedia) {
@@ -118,8 +120,8 @@ function browserDependencies(): GestureStationDependencies {
     },
     createEstimator: createPoseEstimator,
     createBitmap: (source) => createImageBitmap(source),
-    scheduleFrame: (callback) => window.requestAnimationFrame(callback),
-    cancelFrame: (handle) => window.cancelAnimationFrame(handle),
+    scheduleFrame: frameScheduler.schedule,
+    cancelFrame: frameScheduler.cancel,
     now: () => performance.now(),
     nowDate: () => new Date(),
     randomUUID: () => crypto.randomUUID(),
