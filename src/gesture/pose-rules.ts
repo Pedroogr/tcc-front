@@ -12,6 +12,13 @@ export const MAX_WRIST_BELOW_SHOULDER_RATIO = 0.1;
 export const MIN_FOREARM_RISE_RATIO = 0.03;
 export const MIN_WRIST_ABOVE_SHOULDER_RATIO = 0.03;
 export const MIN_FOREARM_SLOPE = 0.25;
+/** Face width estimates when the ears are not both reliable. */
+export const FACE_WIDTH_PER_SHOULDER_WIDTH = 0.4;
+export const FACE_WIDTH_PER_PERSON_HEIGHT = 0.12;
+/** Wrist within this many face widths of the head centre counts as "on the face". */
+export const FACE_ZONE_HALF_WIDTH = 0.9;
+/** The face zone starts this many face widths above the eye line. */
+export const FACE_ZONE_ABOVE_EYES = 0.5;
 
 const NOSE = 0;
 const LEFT_EYE = 1;
@@ -57,6 +64,43 @@ export function isValidPerson(person: PersonPose) {
   return (hasHip && reliableCount >= 4) || reliableCount >= 6;
 }
 
+function estimateFaceWidth(person: PersonPose) {
+  const { keypoints } = person;
+  const leftEar = keypoints[LEFT_EAR];
+  const rightEar = keypoints[RIGHT_EAR];
+  if (isReliable(leftEar) && isReliable(rightEar)) {
+    const earDistance = Math.abs(leftEar.x - rightEar.x);
+    if (earDistance > 0) return earDistance;
+  }
+  const leftShoulder = keypoints[LEFT_SHOULDER];
+  const rightShoulder = keypoints[RIGHT_SHOULDER];
+  if (isReliable(leftShoulder) && isReliable(rightShoulder)) {
+    const shoulderWidth = Math.abs(leftShoulder.x - rightShoulder.x);
+    if (shoulderWidth > 0) return shoulderWidth * FACE_WIDTH_PER_SHOULDER_WIDTH;
+  }
+  return Math.max(1, person.box.y2 - person.box.y1) * FACE_WIDTH_PER_PERSON_HEIGHT;
+}
+
+/**
+ * A wrist resting on the face (scratching, hand on chin) satisfies the
+ * forearm rule but is not a bid. Only applies when the face is visible.
+ */
+function isWristOnFace(person: PersonPose, wrist: PoseKeypoint) {
+  const facePoints = [NOSE, LEFT_EYE, RIGHT_EYE]
+    .map((index) => person.keypoints[index])
+    .filter(isReliable);
+  if (facePoints.length === 0) return false;
+
+  const faceWidth = estimateFaceWidth(person);
+  const faceCenterX =
+    facePoints.reduce((sum, point) => sum + point.x, 0) / facePoints.length;
+  const eyeLineY = Math.min(...facePoints.map((point) => point.y));
+  const nearFaceHorizontally =
+    Math.abs(wrist.x - faceCenterX) <= faceWidth * FACE_ZONE_HALF_WIDTH;
+  const belowForehead = wrist.y >= eyeLineY - faceWidth * FACE_ZONE_ABOVE_EYES;
+  return nearFaceHorizontally && belowForehead;
+}
+
 function isSideRaised(
   person: PersonPose,
   shoulderIndex: number,
@@ -68,6 +112,9 @@ function isSideRaised(
   const elbow = keypoints[elbowIndex];
   const wrist = keypoints[wristIndex];
   if (!isReliable(shoulder) || !isReliable(wrist)) {
+    return false;
+  }
+  if (isWristOnFace(person, wrist)) {
     return false;
   }
 

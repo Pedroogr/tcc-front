@@ -134,6 +134,48 @@ describe('PoC raised-hand rules', () => {
     expect(getRaisedHandSide(person)).toBe(null);
   });
 
+  function withVisibleFace() {
+    const person = validUpperBody();
+    person.keypoints[0] = point(60, 75, 0.9);
+    person.keypoints[1] = point(55, 70, 0.9);
+    person.keypoints[2] = point(65, 70, 0.9);
+    return person;
+  }
+
+  it('does not treat a hand resting on the face as raised', () => {
+    const person = withVisibleFace();
+    person.keypoints[9] = point(62, 80, 0.9);
+    person.keypoints[7] = point(70, 140, 0.9);
+
+    expect(getRaisedHandSide(person)).toBe(null);
+  });
+
+  it('still accepts a hand raised above the head, even when centred over the face', () => {
+    const person = withVisibleFace();
+    person.keypoints[9] = point(55, 40, 0.9);
+    person.keypoints[7] = point(45, 90, 0.9);
+
+    expect(getRaisedHandSide(person)).toBe('left');
+  });
+
+  it('still accepts a bent hand raised beside the head', () => {
+    const person = withVisibleFace();
+    person.keypoints[9] = point(35, 72, 0.9);
+    person.keypoints[7] = point(30, 110, 0.9);
+
+    expect(getRaisedHandSide(person)).toBe('left');
+  });
+
+  it('uses the ear distance as face width when both ears are reliable', () => {
+    const person = withVisibleFace();
+    person.keypoints[3] = point(45, 72, 0.9);
+    person.keypoints[4] = point(75, 72, 0.9);
+    person.keypoints[9] = point(35, 72, 0.9);
+    person.keypoints[7] = point(30, 110, 0.9);
+
+    expect(getRaisedHandSide(person)).toBe(null);
+  });
+
   it('reports left, right, and both without treating a normal pose as raised', () => {
     const person = validUpperBody();
     expect(getRaisedHandSide(person)).toBe(null);
