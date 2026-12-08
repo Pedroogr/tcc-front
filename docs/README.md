@@ -1,15 +1,14 @@
-# Documentação de continuidade
+# Documentação
 
-Esta pasta registra o contexto visual e operacional do frontend do TCC. Ela
-serve para outra sessão ou outro agente entender o que já existe antes de
-recriar telas.
+Esta pasta reúne a documentação complementar do front-end do TCC.
 
 ## Arquivos
 
-- [`agent-handoff.md`](agent-handoff.md): ordem de leitura, arquitetura atual e
-  cuidados para alterar o frontend;
-- [`current-state.md`](current-state.md): snapshot do que está implementado;
 - [`design-direction.md`](design-direction.md): diagnóstico visual e direção
-  proposta para o redesign.
+  adotada no redesign da interface;
+- [`gesture-model.md`](gesture-model.md): modelo de pose usado pela estação de
+  gestos;
+- [`research/`](research/): levantamentos de custo e de infraestrutura para a
+  inferência em GPU.
 
 O comportamento da API continua definido pelo repositório irmão `tcc-back`.

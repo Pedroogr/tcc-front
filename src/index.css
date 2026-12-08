@@ -92,7 +92,7 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
-/* Escala tipografica — ver docs/superpowers/specs/2026-08-21-redesign-tema-escuro-design.md
+/* Escala tipografica.
    Peso maximo e 700, e so em titulo. font-black nao entra em codigo novo. */
 .t-display {
   font-family: var(--font-display);
