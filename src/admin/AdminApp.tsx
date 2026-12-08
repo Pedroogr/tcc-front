@@ -138,9 +138,12 @@ export function AdminApp() {
         expiresInDays: Number(expiresInDays) || 7,
       });
 
+      // Build the link from the origin the admin is actually using (e.g. the
+      // public tunnel); the API's registrationUrl depends on FRONTEND_URL.
       setCreatedLink(
-        invite.registrationUrl ??
-          `${window.location.origin}/cadastro-escritorio/${invite.token}`,
+        invite.token
+          ? `${window.location.origin}/cadastro-escritorio/${invite.token}`
+          : (invite.registrationUrl ?? ''),
       );
       setInviteEmail('');
       await loadInvites();
